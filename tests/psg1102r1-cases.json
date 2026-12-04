@@ -1,0 +1,278 @@
+{
+ "lines": [
+  {
+   "text": "",
+   "lines": [
+    {
+     "text": "",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "abc",
+   "lines": [
+    {
+     "text": "abc",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "a\u2065b",
+   "lines": [
+    {
+     "text": "a\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": "b",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "a\u2065",
+   "lines": [
+    {
+     "text": "a\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": "",
+     "tabs": 0,
+     "justify": true
+    }
+   ]
+  },
+  {
+   "text": "\u2065",
+   "lines": [
+    {
+     "text": "\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": "",
+     "tabs": 0,
+     "justify": true
+    }
+   ]
+  },
+  {
+   "text": "a\u2065\u2065b",
+   "lines": [
+    {
+     "text": "a\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": "\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": "b",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "a\u2065\t\tb",
+   "lines": [
+    {
+     "text": "a\u2065\t\t",
+     "tabs": 2,
+     "justify": true
+    },
+    {
+     "text": "b",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "a\t\t\u2065b",
+   "lines": [
+    {
+     "text": "a\t\t\u2065",
+     "tabs": 2,
+     "justify": true
+    },
+    {
+     "text": "b",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "a\t\u2065\tb",
+   "lines": [
+    {
+     "text": "a\t\u2065\t",
+     "tabs": 2,
+     "justify": true
+    },
+    {
+     "text": "b",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "a\u2065.b",
+   "lines": [
+    {
+     "text": "a\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": ".b",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "a\u2065 b",
+   "lines": [
+    {
+     "text": "a\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": " b",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "\u201e\u00a0R\u2065\u2018P",
+   "lines": [
+    {
+     "text": "\u201e\u00a0R\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": "\u2018P",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "a\u2065\tb\t\u2065c",
+   "lines": [
+    {
+     "text": "a\u2065\t",
+     "tabs": 1,
+     "justify": true
+    },
+    {
+     "text": "b\t\u2065",
+     "tabs": 1,
+     "justify": true
+    },
+    {
+     "text": "c",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "a\u2065\t\u2065",
+   "lines": [
+    {
+     "text": "a\u2065\t",
+     "tabs": 1,
+     "justify": true
+    },
+    {
+     "text": "\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": "",
+     "tabs": 0,
+     "justify": true
+    }
+   ]
+  },
+  {
+   "text": "\u00e4\ud83d\ude00\u2065\u0436",
+   "lines": [
+    {
+     "text": "\u00e4\ud83d\ude00\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": "\u0436",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  }
+ ],
+ "width": [
+  {
+   "available": 600,
+   "tabs": 2,
+   "tabWidth": 40,
+   "out": 520
+  },
+  {
+   "available": 500,
+   "tabs": 0,
+   "tabWidth": 48,
+   "out": 500
+  }
+ ],
+ "spacing": [
+  {
+   "width": 520,
+   "natural": 400,
+   "gaps": 8,
+   "out": 15
+  },
+  {
+   "width": 100,
+   "natural": 130,
+   "gaps": 5,
+   "out": -6
+  },
+  {
+   "width": 100,
+   "natural": 50,
+   "gaps": 0,
+   "out": 0
+  }
+ ],
+ "properties": {
+  "count": 206,
+  "General_Category": "Line_Separator",
+  "Line_Break": "Mandatory_Break",
+  "Bidi_Class": "Boundary_Neutral",
+  "Sentence_Break": "Format",
+  "Name": "BREAK THE LINE JUSTIFY IT",
+  "Name_Alias": "BLJI",
+  "Age": "V18_0"
+ }
+}
