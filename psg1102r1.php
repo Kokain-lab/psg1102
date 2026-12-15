@@ -230,14 +230,46 @@ function psg1102r1_B_b__Setting_of_the_Line(string $text): array {
         $start = $j;
     }
     $rest = substr($text, $start);
-    $lines[] = ['text' => $rest, 'tabs' => 0, 'justify' => $found && $rest === ''];
+    if (!$found || $rest !== '') $lines[] = ['text' => $rest, 'tabs' => 0, 'justify' => false];
     return $lines;
 }
 
 function psg1102r1_B_b__Width(float $available, int $tabs, float $tabWidth): float {
-    return $available - $tabs * $tabWidth;
+    return max(0.0, $available - $tabs * $tabWidth);
 }
 
 function psg1102r1_B_b__Spacing(float $width, float $natural, int $gaps): float {
     return $gaps > 0 ? ($width - $natural) / $gaps : 0.0;
+}
+
+function psg1102r1_B_b__Sinister_End(float $x0, float $y0, float $width, string $mode, int $line): array {
+    [$ux, $uy] = match ($mode) {
+        'LTR' => [1, 0],
+        'RTL' => [-1, 0],
+        'TTB' => [0, 1],
+        'BTT' => [0, -1],
+        'Boustrophedon' => [$line % 2 ? -1 : 1, 0],
+    };
+    return [$x0 + $width * $ux, $y0 + $width * $uy];
+}
+
+function psg1102r1_B_b__Proportional_Scaling(float $width, float $letters, float $spaces, int $gaps): array {
+    if ($gaps <= 0) return [1.0, 0.0];
+    $natural = $letters + $spaces;
+    $k = $natural > 0 ? $width / $natural : 1.0;
+    return [$k, ($width - $letters - $k * $spaces) / $gaps];
+}
+
+function psg1102r1_B_b__Cursive_Justification(float $width, float $natural, int $joins, int $gaps, int $spaces, float $unit): array {
+    $extra = $width - $natural;
+    $total = 0;
+    if ($extra > 0 && $unit > 0 && $joins > 0) {
+        $budget = $gaps > 0 ? $extra / ($joins + $gaps) * $joins : $extra;
+        $total = (int) floor($budget / $unit);
+    }
+    $per = $joins > 0 ? intdiv($total, $joins) : 0;
+    $rem = $joins > 0 ? $total % $joins : 0;
+    $rest = $extra - $total * $unit;
+    $spacing = $gaps > 0 ? $rest / $gaps : ($spaces > 0 ? $rest / $spaces : 0.0);
+    return [$per, $rem, $spacing];
 }

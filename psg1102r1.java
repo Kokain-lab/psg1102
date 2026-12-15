@@ -245,15 +245,48 @@ public final class psg1102r1 {
             start = j;
         }
         String rest = text.substring(start);
-        lines.add(new psg1102r1_B_b__Line(rest, 0, found && rest.isEmpty()));
+        if (!found || !rest.isEmpty()) lines.add(new psg1102r1_B_b__Line(rest, 0, false));
         return lines;
     }
 
     public static double psg1102r1_B_b__Width(double available, int tabs, double tabWidth) {
-        return available - tabs * tabWidth;
+        return Math.max(0.0, available - tabs * tabWidth);
     }
 
     public static double psg1102r1_B_b__Spacing(double width, double natural, int gaps) {
         return gaps > 0 ? (width - natural) / gaps : 0.0;
+    }
+
+    public static double[] psg1102r1_B_b__Sinister_End(double x0, double y0, double width, String mode, int line) {
+        double[] u = switch (mode) {
+            case "LTR" -> new double[] {1, 0};
+            case "RTL" -> new double[] {-1, 0};
+            case "TTB" -> new double[] {0, 1};
+            case "BTT" -> new double[] {0, -1};
+            case "Boustrophedon" -> new double[] {line % 2 == 1 ? -1 : 1, 0};
+            default -> throw new IllegalArgumentException(mode);
+        };
+        return new double[] {x0 + width * u[0], y0 + width * u[1]};
+    }
+
+    public static double[] psg1102r1_B_b__Proportional_Scaling(double width, double letters, double spaces, int gaps) {
+        if (gaps <= 0) return new double[] {1, 0};
+        double natural = letters + spaces;
+        double k = natural > 0 ? width / natural : 1;
+        return new double[] {k, (width - letters - k * spaces) / gaps};
+    }
+
+    public static double[] psg1102r1_B_b__Cursive_Justification(double width, double natural, int joins, int gaps, int spaces, double unit) {
+        double extra = width - natural;
+        long total = 0;
+        if (extra > 0 && unit > 0 && joins > 0) {
+            double budget = gaps > 0 ? extra / (joins + gaps) * joins : extra;
+            total = (long) Math.floor(budget / unit);
+        }
+        long per = joins > 0 ? total / joins : 0;
+        long rem = joins > 0 ? total % joins : 0;
+        double rest = extra - total * unit;
+        double spacing = gaps > 0 ? rest / gaps : spaces > 0 ? rest / spaces : 0;
+        return new double[] {per, rem, spacing};
     }
 }

@@ -235,14 +235,40 @@ def psg1102r1_B_b__Setting_of_the_Line(text)
     start = j
   end
   rest = text[start..]
-  lines << { text: rest, tabs: 0, justify: found && rest.empty? }
+  lines << { text: rest, tabs: 0, justify: false } unless found && rest.empty?
   lines
 end
 
 def psg1102r1_B_b__Width(available, tabs, tab_width)
-  available - tabs * tab_width
+  [available - tabs * tab_width, 0.0].max
 end
 
 def psg1102r1_B_b__Spacing(width, natural, gaps)
   gaps > 0 ? (width - natural).to_f / gaps : 0.0
+end
+
+def psg1102r1_B_b__Sinister_End(x0, y0, width, mode, line)
+  u = { "LTR" => [1, 0], "RTL" => [-1, 0], "TTB" => [0, 1], "BTT" => [0, -1], "Boustrophedon" => [line.odd? ? -1 : 1, 0] }.fetch(mode)
+  [x0 + width * u[0], y0 + width * u[1]]
+end
+
+def psg1102r1_B_b__Proportional_Scaling(width, letters, spaces, gaps)
+  return [1.0, 0.0] if gaps <= 0
+  natural = letters + spaces
+  k = natural > 0 ? width.to_f / natural : 1.0
+  [k, (width - letters - k * spaces) / gaps.to_f]
+end
+
+def psg1102r1_B_b__Cursive_Justification(width, natural, joins, gaps, spaces, unit)
+  extra = (width - natural).to_f
+  total = 0
+  if extra > 0 && unit > 0 && joins > 0
+    budget = gaps > 0 ? extra / (joins + gaps) * joins : extra
+    total = (budget / unit).floor
+  end
+  per = joins > 0 ? total / joins : 0
+  rem = joins > 0 ? total % joins : 0
+  rest = extra - total * unit
+  spacing = gaps > 0 ? rest / gaps : (spaces > 0 ? rest / spaces : 0.0)
+  [per, rem, spacing]
 end

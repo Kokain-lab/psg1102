@@ -40,6 +40,27 @@ for my $c (@{ $cases->{spacing} }) {
         print "spacing $c->{width}\n";
     }
 }
+for my $c (@{ $cases->{sinister} }) {
+    my ($x, $y) = psg1102r1_B_b__Sinister_End($c->{x0}, $c->{y0}, $c->{width}, $c->{mode}, $c->{line});
+    if (abs($x - $c->{x}) > 1e-9 || abs($y - $c->{y}) > 1e-9) {
+        $bad++;
+        print "sinister $c->{mode} $c->{line}\n";
+    }
+}
+for my $c (@{ $cases->{scaling} }) {
+    my ($k, $s) = psg1102r1_B_b__Proportional_Scaling($c->{width}, $c->{letters}, $c->{spaces}, $c->{gaps});
+    if (abs($k - $c->{k}) > 1e-9 || abs($s - $c->{s}) > 1e-9) {
+        $bad++;
+        print "scaling $c->{width}\n";
+    }
+}
+for my $c (@{ $cases->{cursive} }) {
+    my ($per, $rem, $spacing) = psg1102r1_B_b__Cursive_Justification($c->{width}, $c->{natural}, $c->{joins}, $c->{gaps}, $c->{spaces}, $c->{unit});
+    if ($per != $c->{per} || $rem != $c->{rem} || abs($spacing - $c->{spacing}) > 1e-9) {
+        $bad++;
+        print "cursive $c->{width}\n";
+    }
+}
 my @list = psg1102r1_Table_B_3__Properties;
 my %p = @list;
 for my $k (sort keys %{ $cases->{properties} }) {

@@ -229,16 +229,43 @@
             i = j - 1;
         }
         const rest = text.slice(start);
-        lines.push({ text: rest, tabs: 0, justify: found && rest === '' });
+        if (!found || rest !== '') lines.push({ text: rest, tabs: 0, justify: false });
         return lines;
     }
 
     function psg1102r1_B_b__Width(available, tabs, tabWidth) {
-        return available - tabs * tabWidth;
+        return Math.max(0, available - tabs * tabWidth);
     }
 
     function psg1102r1_B_b__Spacing(width, natural, gaps) {
         return gaps > 0 ? (width - natural) / gaps : 0;
+    }
+
+    function psg1102r1_B_b__Sinister_End(x0, y0, width, mode, line) {
+        const u = { LTR: [1, 0], RTL: [-1, 0], TTB: [0, 1], BTT: [0, -1], Boustrophedon: [line % 2 ? -1 : 1, 0] }[mode];
+        if (!u) throw new RangeError(mode);
+        return [x0 + width * u[0], y0 + width * u[1]];
+    }
+
+    function psg1102r1_B_b__Proportional_Scaling(width, letters, spaces, gaps) {
+        if (gaps <= 0) return [1, 0];
+        const natural = letters + spaces;
+        const k = natural > 0 ? width / natural : 1;
+        return [k, (width - letters - k * spaces) / gaps];
+    }
+
+    function psg1102r1_B_b__Cursive_Justification(width, natural, joins, gaps, spaces, unit) {
+        const extra = width - natural;
+        let total = 0;
+        if (extra > 0 && unit > 0 && joins > 0) {
+            const budget = gaps > 0 ? (extra / (joins + gaps)) * joins : extra;
+            total = Math.floor(budget / unit);
+        }
+        const per = joins > 0 ? Math.floor(total / joins) : 0;
+        const rem = joins > 0 ? total % joins : 0;
+        const rest = extra - total * unit;
+        const spacing = gaps > 0 ? rest / gaps : spaces > 0 ? rest / spaces : 0;
+        return [per, rem, spacing];
     }
 
     function px(v, fallback) {
@@ -282,7 +309,7 @@
         for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n);
         const flat = nodes.map((n) => n.data).join('');
         const parts = psg1102r1_B_b__Setting_of_the_Line(flat);
-        if (parts.length < 2) return null;
+        if (!parts.some((p) => p.justify)) return null;
         const starts = [];
         let at = 0;
         for (const n of nodes) {
@@ -371,6 +398,9 @@
         psg1102r1_B_b__Setting_of_the_Line,
         psg1102r1_B_b__Width,
         psg1102r1_B_b__Spacing,
+        psg1102r1_B_b__Sinister_End,
+        psg1102r1_B_b__Proportional_Scaling,
+        psg1102r1_B_b__Cursive_Justification,
         psg1102r1_dom,
     };
 

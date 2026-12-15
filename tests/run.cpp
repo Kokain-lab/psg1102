@@ -48,6 +48,33 @@ int main(int argc, char **argv) {
             std::printf("spacing %u\n", static_cast<unsigned>(i));
         }
     }
+    set = json_get(cases, "sinister");
+    for (std::size_t i = 0; i < set->count; i++) {
+        json *c = set->items[i];
+        auto [x, y] = psg1102r1_B_b__Sinister_End(json_get(c, "x0")->number, json_get(c, "y0")->number, json_get(c, "width")->number, json_get(c, "mode")->string, static_cast<std::size_t>(json_get(c, "line")->number));
+        if (std::fabs(x - json_get(c, "x")->number) > 1e-9 || std::fabs(y - json_get(c, "y")->number) > 1e-9) {
+            bad++;
+            std::printf("sinister %u\n", static_cast<unsigned>(i));
+        }
+    }
+    set = json_get(cases, "scaling");
+    for (std::size_t i = 0; i < set->count; i++) {
+        json *c = set->items[i];
+        auto [k, s] = psg1102r1_B_b__Proportional_Scaling(json_get(c, "width")->number, json_get(c, "letters")->number, json_get(c, "spaces")->number, static_cast<std::size_t>(json_get(c, "gaps")->number));
+        if (std::fabs(k - json_get(c, "k")->number) > 1e-9 || std::fabs(s - json_get(c, "s")->number) > 1e-9) {
+            bad++;
+            std::printf("scaling %u\n", static_cast<unsigned>(i));
+        }
+    }
+    set = json_get(cases, "cursive");
+    for (std::size_t i = 0; i < set->count; i++) {
+        json *c = set->items[i];
+        auto [per, rem, spacing] = psg1102r1_B_b__Cursive_Justification(json_get(c, "width")->number, json_get(c, "natural")->number, static_cast<std::size_t>(json_get(c, "joins")->number), static_cast<std::size_t>(json_get(c, "gaps")->number), static_cast<std::size_t>(json_get(c, "spaces")->number), json_get(c, "unit")->number);
+        if (per != static_cast<std::size_t>(json_get(c, "per")->number) || rem != static_cast<std::size_t>(json_get(c, "rem")->number) || std::fabs(spacing - json_get(c, "spacing")->number) > 1e-9) {
+            bad++;
+            std::printf("cursive %u\n", static_cast<unsigned>(i));
+        }
+    }
     set = json_get(cases, "properties");
     for (std::size_t i = 0; i < set->count; i++) {
         std::string_view key = set->keys[i];

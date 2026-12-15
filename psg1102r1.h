@@ -1,6 +1,7 @@
 #ifndef PSG1102R1_H
 #define PSG1102R1_H
 
+#include <math.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -257,20 +258,64 @@ static inline psg1102r1_B_b__Line *psg1102r1_B_b__Setting_of_the_Line(const char
         k++;
         p = j;
     }
+    if (k > 0 && *p == '\0') {
+        *count = k;
+        return lines;
+    }
     lines[k].text = p;
     lines[k].length = strlen(p);
     lines[k].tabs = 0;
-    lines[k].justify = k > 0 && *p == '\0';
+    lines[k].justify = 0;
     *count = k + 1;
     return lines;
 }
 
 static inline double psg1102r1_B_b__Width(double available, size_t tabs, double tabWidth) {
-    return available - (double)tabs * tabWidth;
+    double w = available - (double)tabs * tabWidth;
+    return w > 0.0 ? w : 0.0;
 }
 
 static inline double psg1102r1_B_b__Spacing(double width, double natural, size_t gaps) {
     return gaps > 0 ? (width - natural) / (double)gaps : 0.0;
+}
+
+static inline int psg1102r1_B_b__Sinister_End(double x0, double y0, double width, const char *mode, size_t line, double *x, double *y) {
+    double ux = 0.0;
+    double uy = 0.0;
+    if (strcmp(mode, "LTR") == 0) ux = 1.0;
+    else if (strcmp(mode, "RTL") == 0) ux = -1.0;
+    else if (strcmp(mode, "TTB") == 0) uy = 1.0;
+    else if (strcmp(mode, "BTT") == 0) uy = -1.0;
+    else if (strcmp(mode, "Boustrophedon") == 0) ux = line % 2 ? -1.0 : 1.0;
+    else return 0;
+    *x = x0 + width * ux;
+    *y = y0 + width * uy;
+    return 1;
+}
+
+static inline void psg1102r1_B_b__Proportional_Scaling(double width, double letters, double spaces, size_t gaps, double *k, double *s) {
+    double natural = letters + spaces;
+    if (gaps == 0) {
+        *k = 1.0;
+        *s = 0.0;
+        return;
+    }
+    *k = natural > 0.0 ? width / natural : 1.0;
+    *s = (width - letters - *k * spaces) / (double)gaps;
+}
+
+static inline void psg1102r1_B_b__Cursive_Justification(double width, double natural, size_t joins, size_t gaps, size_t spaces, double unit, size_t *per, size_t *rem, double *spacing) {
+    double extra = width - natural;
+    size_t total = 0;
+    double rest;
+    if (extra > 0.0 && unit > 0.0 && joins > 0) {
+        double budget = gaps > 0 ? extra / (double)(joins + gaps) * (double)joins : extra;
+        total = (size_t)floor(budget / unit);
+    }
+    *per = joins > 0 ? total / joins : 0;
+    *rem = joins > 0 ? total % joins : 0;
+    rest = extra - (double)total * unit;
+    *spacing = gaps > 0 ? rest / (double)gaps : spaces > 0 ? rest / (double)spaces : 0.0;
 }
 
 #endif

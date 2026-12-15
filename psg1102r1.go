@@ -1,6 +1,9 @@
 package psg1102r1
 
-import "strings"
+import (
+	"math"
+	"strings"
+)
 
 const Psg1102r1_B_a__The_Character rune = 0x2065
 
@@ -244,11 +247,18 @@ func Psg1102r1_B_b__Setting_of_the_Line(text string) []Psg1102r1_B_b__Line {
 		start = j
 	}
 	rest := text[start:]
-	return append(lines, Psg1102r1_B_b__Line{rest, 0, found && rest == ""})
+	if found && rest == "" {
+		return lines
+	}
+	return append(lines, Psg1102r1_B_b__Line{rest, 0, false})
 }
 
 func Psg1102r1_B_b__Width(available float64, tabs int, tabWidth float64) float64 {
-	return available - float64(tabs)*tabWidth
+	w := available - float64(tabs)*tabWidth
+	if w < 0 {
+		return 0
+	}
+	return w
 }
 
 func Psg1102r1_B_b__Spacing(width float64, natural float64, gaps int) float64 {
@@ -256,4 +266,62 @@ func Psg1102r1_B_b__Spacing(width float64, natural float64, gaps int) float64 {
 		return (width - natural) / float64(gaps)
 	}
 	return 0
+}
+
+func Psg1102r1_B_b__Sinister_End(x0, y0, width float64, mode string, line int) (float64, float64, bool) {
+	var ux, uy float64
+	switch mode {
+	case "LTR":
+		ux = 1
+	case "RTL":
+		ux = -1
+	case "TTB":
+		uy = 1
+	case "BTT":
+		uy = -1
+	case "Boustrophedon":
+		ux = 1
+		if line%2 == 1 {
+			ux = -1
+		}
+	default:
+		return 0, 0, false
+	}
+	return x0 + width*ux, y0 + width*uy, true
+}
+
+func Psg1102r1_B_b__Proportional_Scaling(width, letters, spaces float64, gaps int) (float64, float64) {
+	if gaps <= 0 {
+		return 1, 0
+	}
+	natural := letters + spaces
+	k := 1.0
+	if natural > 0 {
+		k = width / natural
+	}
+	return k, (width - letters - k*spaces) / float64(gaps)
+}
+
+func Psg1102r1_B_b__Cursive_Justification(width, natural float64, joins, gaps, spaces int, unit float64) (int, int, float64) {
+	extra := width - natural
+	total := 0
+	if extra > 0 && unit > 0 && joins > 0 {
+		budget := extra
+		if gaps > 0 {
+			budget = extra / float64(joins+gaps) * float64(joins)
+		}
+		total = int(math.Floor(budget / unit))
+	}
+	per, rem := 0, 0
+	if joins > 0 {
+		per, rem = total/joins, total%joins
+	}
+	rest := extra - float64(total)*unit
+	spacing := 0.0
+	if gaps > 0 {
+		spacing = rest / float64(gaps)
+	} else if spaces > 0 {
+		spacing = rest / float64(spaces)
+	}
+	return per, rem, spacing
 }

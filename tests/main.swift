@@ -32,6 +32,27 @@ for c in cases["spacing"] as! [[String: Any]] {
         print("spacing", c)
     }
 }
+for c in cases["sinister"] as! [[String: Any]] {
+    let got = psg1102r1_B_b__Sinister_End(num(c["x0"]).doubleValue, num(c["y0"]).doubleValue, num(c["width"]).doubleValue, c["mode"] as! String, num(c["line"]).intValue)
+    if got == nil || abs(got!.0 - num(c["x"]).doubleValue) > 1e-9 || abs(got!.1 - num(c["y"]).doubleValue) > 1e-9 {
+        bad += 1
+        print("sinister", c)
+    }
+}
+for c in cases["scaling"] as! [[String: Any]] {
+    let (k, s) = psg1102r1_B_b__Proportional_Scaling(num(c["width"]).doubleValue, num(c["letters"]).doubleValue, num(c["spaces"]).doubleValue, num(c["gaps"]).intValue)
+    if abs(k - num(c["k"]).doubleValue) > 1e-9 || abs(s - num(c["s"]).doubleValue) > 1e-9 {
+        bad += 1
+        print("scaling", c)
+    }
+}
+for c in cases["cursive"] as! [[String: Any]] {
+    let (per, rem, spacing) = psg1102r1_B_b__Cursive_Justification(num(c["width"]).doubleValue, num(c["natural"]).doubleValue, num(c["joins"]).intValue, num(c["gaps"]).intValue, num(c["spaces"]).intValue, num(c["unit"]).doubleValue)
+    if per != num(c["per"]).intValue || rem != num(c["rem"]).intValue || abs(spacing - num(c["spacing"]).doubleValue) > 1e-9 {
+        bad += 1
+        print("cursive", c)
+    }
+}
 for (k, v) in cases["properties"] as! [String: Any] {
     let ok: Bool
     if k == "count" {

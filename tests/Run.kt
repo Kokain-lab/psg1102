@@ -97,6 +97,18 @@ fun main(args: Array<String>) {
         val got = psg1102r1_B_b__Spacing(c["width"] as Double, c["natural"] as Double, (c["gaps"] as Double).toInt())
         if (abs(got - c["out"] as Double) > 1e-9) { bad++; println("spacing $c") }
     }
+    for (c in cases["sinister"] as List<Map<String, Any?>>) {
+        val (x, y) = psg1102r1_B_b__Sinister_End(c["x0"] as Double, c["y0"] as Double, c["width"] as Double, c["mode"] as String, (c["line"] as Double).toInt())
+        if (abs(x - c["x"] as Double) > 1e-9 || abs(y - c["y"] as Double) > 1e-9) { bad++; println("sinister $c") }
+    }
+    for (c in cases["scaling"] as List<Map<String, Any?>>) {
+        val (k, s) = psg1102r1_B_b__Proportional_Scaling(c["width"] as Double, c["letters"] as Double, c["spaces"] as Double, (c["gaps"] as Double).toInt())
+        if (abs(k - c["k"] as Double) > 1e-9 || abs(s - c["s"] as Double) > 1e-9) { bad++; println("scaling $c") }
+    }
+    for (c in cases["cursive"] as List<Map<String, Any?>>) {
+        val (per, rem, spacing) = psg1102r1_B_b__Cursive_Justification(c["width"] as Double, c["natural"] as Double, (c["joins"] as Double).toInt(), (c["gaps"] as Double).toInt(), (c["spaces"] as Double).toInt(), c["unit"] as Double)
+        if (per != (c["per"] as Double).toInt() || rem != (c["rem"] as Double).toInt() || abs(spacing - c["spacing"] as Double) > 1e-9) { bad++; println("cursive $c") }
+    }
     for ((k, v) in cases["properties"] as Map<String, Any?>) {
         val ok = if (k == "count") psg1102r1_Table_B_3__Properties.size == (v as Double).toInt() else psg1102r1_Table_B_3__Properties[k] == v
         if (!ok) { bad++; println("property $k") }

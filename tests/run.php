@@ -22,6 +22,27 @@ foreach ($cases['spacing'] as $c) {
         echo 'spacing ', json_encode($c), "\n";
     }
 }
+foreach ($cases['sinister'] as $c) {
+    [$x, $y] = psg1102r1_B_b__Sinister_End($c['x0'], $c['y0'], $c['width'], $c['mode'], $c['line']);
+    if (abs($x - $c['x']) > 1e-9 || abs($y - $c['y']) > 1e-9) {
+        $bad++;
+        echo 'sinister ', json_encode($c), "\n";
+    }
+}
+foreach ($cases['scaling'] as $c) {
+    [$k, $s] = psg1102r1_B_b__Proportional_Scaling($c['width'], $c['letters'], $c['spaces'], $c['gaps']);
+    if (abs($k - $c['k']) > 1e-9 || abs($s - $c['s']) > 1e-9) {
+        $bad++;
+        echo 'scaling ', json_encode($c), "\n";
+    }
+}
+foreach ($cases['cursive'] as $c) {
+    [$per, $rem, $spacing] = psg1102r1_B_b__Cursive_Justification($c['width'], $c['natural'], $c['joins'], $c['gaps'], $c['spaces'], $c['unit']);
+    if ($per !== $c['per'] || $rem !== $c['rem'] || abs($spacing - $c['spacing']) > 1e-9) {
+        $bad++;
+        echo 'cursive ', json_encode($c), "\n";
+    }
+}
 foreach ($cases['properties'] as $k => $v) {
     $got = $k === 'count' ? count(psg1102r1_Table_B_3__Properties) : (psg1102r1_Table_B_3__Properties[$k] ?? null);
     if ($got !== $v) {

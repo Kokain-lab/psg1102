@@ -231,13 +231,40 @@ def psg1102r1_B_b__Setting_of_the_Line(text: str) -> list:
         start = j
         i = text.find(c, start)
     rest = text[start:]
-    lines.append({"text": rest, "tabs": 0, "justify": found and rest == ""})
+    if not found or rest != "":
+        lines.append({"text": rest, "tabs": 0, "justify": False})
     return lines
 
 
 def psg1102r1_B_b__Width(available: float, tabs: int, tabWidth: float) -> float:
-    return available - tabs * tabWidth
+    return max(0.0, available - tabs * tabWidth)
 
 
 def psg1102r1_B_b__Spacing(width: float, natural: float, gaps: int) -> float:
     return (width - natural) / gaps if gaps > 0 else 0.0
+
+
+def psg1102r1_B_b__Sinister_End(x0: float, y0: float, width: float, mode: str, line: int) -> tuple:
+    u = {"LTR": (1, 0), "RTL": (-1, 0), "TTB": (0, 1), "BTT": (0, -1), "Boustrophedon": (-1 if line % 2 else 1, 0)}[mode]
+    return (x0 + width * u[0], y0 + width * u[1])
+
+
+def psg1102r1_B_b__Proportional_Scaling(width: float, letters: float, spaces: float, gaps: int) -> tuple:
+    if gaps <= 0:
+        return (1.0, 0.0)
+    natural = letters + spaces
+    k = width / natural if natural > 0 else 1.0
+    return (k, (width - letters - k * spaces) / gaps)
+
+
+def psg1102r1_B_b__Cursive_Justification(width: float, natural: float, joins: int, gaps: int, spaces: int, unit: float) -> tuple:
+    extra = width - natural
+    total = 0
+    if extra > 0 and unit > 0 and joins > 0:
+        budget = extra / (joins + gaps) * joins if gaps > 0 else extra
+        total = int(budget // unit)
+    per = total // joins if joins > 0 else 0
+    rem = total % joins if joins > 0 else 0
+    rest = extra - total * unit
+    spacing = rest / gaps if gaps > 0 else rest / spaces if spaces > 0 else 0.0
+    return (per, rem, spacing)

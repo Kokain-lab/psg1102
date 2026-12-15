@@ -236,11 +236,49 @@ public static class psg1102r1
             start = j;
         }
         string rest = text.Substring(start);
-        lines.Add(new psg1102r1_B_b__Line(rest, 0, found && rest.Length == 0));
+        if (!found || rest.Length > 0) lines.Add(new psg1102r1_B_b__Line(rest, 0, false));
         return lines;
     }
 
-    public static double psg1102r1_B_b__Width(double available, int tabs, double tabWidth) => available - tabs * tabWidth;
+    public static double psg1102r1_B_b__Width(double available, int tabs, double tabWidth) => System.Math.Max(0.0, available - tabs * tabWidth);
 
     public static double psg1102r1_B_b__Spacing(double width, double natural, int gaps) => gaps > 0 ? (width - natural) / gaps : 0.0;
+
+    public static (double X, double Y) psg1102r1_B_b__Sinister_End(double x0, double y0, double width, string mode, int line)
+    {
+        var (ux, uy) = mode switch
+        {
+            "LTR" => (1.0, 0.0),
+            "RTL" => (-1.0, 0.0),
+            "TTB" => (0.0, 1.0),
+            "BTT" => (0.0, -1.0),
+            "Boustrophedon" => (line % 2 == 1 ? -1.0 : 1.0, 0.0),
+            _ => throw new System.ArgumentException(mode),
+        };
+        return (x0 + width * ux, y0 + width * uy);
+    }
+
+    public static (double K, double S) psg1102r1_B_b__Proportional_Scaling(double width, double letters, double spaces, int gaps)
+    {
+        if (gaps <= 0) return (1.0, 0.0);
+        double natural = letters + spaces;
+        double k = natural > 0 ? width / natural : 1.0;
+        return (k, (width - letters - k * spaces) / gaps);
+    }
+
+    public static (int Per, int Rem, double Spacing) psg1102r1_B_b__Cursive_Justification(double width, double natural, int joins, int gaps, int spaces, double unit)
+    {
+        double extra = width - natural;
+        int total = 0;
+        if (extra > 0 && unit > 0 && joins > 0)
+        {
+            double budget = gaps > 0 ? extra / (joins + gaps) * joins : extra;
+            total = (int)System.Math.Floor(budget / unit);
+        }
+        int per = joins > 0 ? total / joins : 0;
+        int rem = joins > 0 ? total % joins : 0;
+        double rest = extra - total * unit;
+        double spacing = gaps > 0 ? rest / gaps : spaces > 0 ? rest / spaces : 0.0;
+        return (per, rem, spacing);
+    }
 }

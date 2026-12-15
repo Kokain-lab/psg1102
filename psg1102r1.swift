@@ -249,14 +249,50 @@ public func psg1102r1_B_b__Setting_of_the_Line(_ text: String) -> [psg1102r1_B_b
         i = j
     }
     let rest = String(String.UnicodeScalarView(s[start...]))
-    lines.append(psg1102r1_B_b__Line(text: rest, tabs: 0, justify: found && rest.unicodeScalars.isEmpty))
+    if !found || !rest.unicodeScalars.isEmpty {
+        lines.append(psg1102r1_B_b__Line(text: rest, tabs: 0, justify: false))
+    }
     return lines
 }
 
 public func psg1102r1_B_b__Width(_ available: Double, _ tabs: Int, _ tabWidth: Double) -> Double {
-    return available - Double(tabs) * tabWidth
+    return max(0.0, available - Double(tabs) * tabWidth)
 }
 
 public func psg1102r1_B_b__Spacing(_ width: Double, _ natural: Double, _ gaps: Int) -> Double {
     return gaps > 0 ? (width - natural) / Double(gaps) : 0.0
+}
+
+public func psg1102r1_B_b__Sinister_End(_ x0: Double, _ y0: Double, _ width: Double, _ mode: String, _ line: Int) -> (Double, Double)? {
+    let u: (Double, Double)
+    switch mode {
+    case "LTR": u = (1, 0)
+    case "RTL": u = (-1, 0)
+    case "TTB": u = (0, 1)
+    case "BTT": u = (0, -1)
+    case "Boustrophedon": u = (line % 2 == 1 ? -1 : 1, 0)
+    default: return nil
+    }
+    return (x0 + width * u.0, y0 + width * u.1)
+}
+
+public func psg1102r1_B_b__Proportional_Scaling(_ width: Double, _ letters: Double, _ spaces: Double, _ gaps: Int) -> (Double, Double) {
+    if gaps <= 0 { return (1.0, 0.0) }
+    let natural = letters + spaces
+    let k = natural > 0 ? width / natural : 1.0
+    return (k, (width - letters - k * spaces) / Double(gaps))
+}
+
+public func psg1102r1_B_b__Cursive_Justification(_ width: Double, _ natural: Double, _ joins: Int, _ gaps: Int, _ spaces: Int, _ unit: Double) -> (Int, Int, Double) {
+    let extra = width - natural
+    var total = 0
+    if extra > 0 && unit > 0 && joins > 0 {
+        let budget = gaps > 0 ? extra / Double(joins + gaps) * Double(joins) : extra
+        total = Int((budget / unit).rounded(.down))
+    }
+    let per = joins > 0 ? total / joins : 0
+    let rem = joins > 0 ? total % joins : 0
+    let rest = extra - Double(total) * unit
+    let spacing = gaps > 0 ? rest / Double(gaps) : spaces > 0 ? rest / Double(spaces) : 0.0
+    return (per, rem, spacing)
 }

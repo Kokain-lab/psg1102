@@ -42,11 +42,6 @@
      "text": "a\u2065",
      "tabs": 0,
      "justify": true
-    },
-    {
-     "text": "",
-     "tabs": 0,
-     "justify": true
     }
    ]
   },
@@ -55,11 +50,6 @@
    "lines": [
     {
      "text": "\u2065",
-     "tabs": 0,
-     "justify": true
-    },
-    {
-     "text": "",
      "tabs": 0,
      "justify": true
     }
@@ -207,11 +197,6 @@
      "text": "\u2065",
      "tabs": 0,
      "justify": true
-    },
-    {
-     "text": "",
-     "tabs": 0,
-     "justify": true
     }
    ]
   },
@@ -225,6 +210,96 @@
     },
     {
      "text": "\u0436",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "a\u2065\nb",
+   "lines": [
+    {
+     "text": "a\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": "\nb",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "a \u2065b",
+   "lines": [
+    {
+     "text": "a \u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": "b",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "\t\t\u2065",
+   "lines": [
+    {
+     "text": "\t\t\u2065",
+     "tabs": 2,
+     "justify": true
+    }
+   ]
+  },
+  {
+   "text": "\u2065\t\t\u2065b",
+   "lines": [
+    {
+     "text": "\u2065\t\t",
+     "tabs": 2,
+     "justify": true
+    },
+    {
+     "text": "\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": "b",
+     "tabs": 0,
+     "justify": false
+    }
+   ]
+  },
+  {
+   "text": "a\u2065\u2065",
+   "lines": [
+    {
+     "text": "a\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": "\u2065",
+     "tabs": 0,
+     "justify": true
+    }
+   ]
+  },
+  {
+   "text": "e\u0301\u2065x",
+   "lines": [
+    {
+     "text": "e\u0301\u2065",
+     "tabs": 0,
+     "justify": true
+    },
+    {
+     "text": "x",
      "tabs": 0,
      "justify": false
     }
@@ -243,6 +318,18 @@
    "tabs": 0,
    "tabWidth": 48,
    "out": 500
+  },
+  {
+   "available": 80,
+   "tabs": 2,
+   "tabWidth": 40,
+   "out": 0
+  },
+  {
+   "available": 100,
+   "tabs": 3,
+   "tabWidth": 40,
+   "out": 0
   }
  ],
  "spacing": [
@@ -263,6 +350,207 @@
    "natural": 50,
    "gaps": 0,
    "out": 0
+  },
+  {
+   "width": 0,
+   "natural": 50,
+   "gaps": 5,
+   "out": -10
+  }
+ ],
+ "sinister": [
+  {
+   "x0": 0,
+   "y0": 0,
+   "width": 520,
+   "mode": "LTR",
+   "line": 0,
+   "x": 520,
+   "y": 0
+  },
+  {
+   "x0": 600,
+   "y0": 0,
+   "width": 520,
+   "mode": "RTL",
+   "line": 0,
+   "x": 80,
+   "y": 0
+  },
+  {
+   "x0": 0,
+   "y0": 0,
+   "width": 520,
+   "mode": "TTB",
+   "line": 0,
+   "x": 0,
+   "y": 520
+  },
+  {
+   "x0": 0,
+   "y0": 600,
+   "width": 520,
+   "mode": "BTT",
+   "line": 0,
+   "x": 0,
+   "y": 80
+  },
+  {
+   "x0": 0,
+   "y0": 0,
+   "width": 520,
+   "mode": "Boustrophedon",
+   "line": 0,
+   "x": 520,
+   "y": 0
+  },
+  {
+   "x0": 600,
+   "y0": 40,
+   "width": 520,
+   "mode": "Boustrophedon",
+   "line": 1,
+   "x": 80,
+   "y": 40
+  },
+  {
+   "x0": 0,
+   "y0": 80,
+   "width": 520,
+   "mode": "Boustrophedon",
+   "line": 2,
+   "x": 520,
+   "y": 80
+  },
+  {
+   "x0": 0,
+   "y0": 0,
+   "width": 0,
+   "mode": "LTR",
+   "line": 0,
+   "x": 0,
+   "y": 0
+  }
+ ],
+ "scaling": [
+  {
+   "width": 520,
+   "letters": 300,
+   "spaces": 100,
+   "gaps": 20,
+   "k": 1.3,
+   "s": 4.5
+  },
+  {
+   "width": 300,
+   "letters": 300,
+   "spaces": 100,
+   "gaps": 20,
+   "k": 0.75,
+   "s": -3.75
+  },
+  {
+   "width": 520,
+   "letters": 400,
+   "spaces": 0,
+   "gaps": 8,
+   "k": 1.3,
+   "s": 15.0
+  },
+  {
+   "width": 100,
+   "letters": 50,
+   "spaces": 0,
+   "gaps": 0,
+   "k": 1.0,
+   "s": 0.0
+  },
+  {
+   "width": 0,
+   "letters": 40,
+   "spaces": 10,
+   "gaps": 4,
+   "k": 0.0,
+   "s": -10.0
+  }
+ ],
+ "cursive": [
+  {
+   "width": 600,
+   "natural": 500,
+   "joins": 6,
+   "gaps": 4,
+   "spaces": 0,
+   "unit": 7,
+   "per": 1,
+   "rem": 2,
+   "spacing": 11.0
+  },
+  {
+   "width": 400,
+   "natural": 500,
+   "joins": 6,
+   "gaps": 4,
+   "spaces": 0,
+   "unit": 7,
+   "per": 0,
+   "rem": 0,
+   "spacing": -25.0
+  },
+  {
+   "width": 600,
+   "natural": 500,
+   "joins": 6,
+   "gaps": 0,
+   "spaces": 3,
+   "unit": 7,
+   "per": 2,
+   "rem": 2,
+   "spacing": 0.6666666666666666
+  },
+  {
+   "width": 450,
+   "natural": 500,
+   "joins": 6,
+   "gaps": 0,
+   "spaces": 5,
+   "unit": 7,
+   "per": 0,
+   "rem": 0,
+   "spacing": -10.0
+  },
+  {
+   "width": 600,
+   "natural": 500,
+   "joins": 6,
+   "gaps": 0,
+   "spaces": 0,
+   "unit": 7,
+   "per": 2,
+   "rem": 2,
+   "spacing": 0.0
+  },
+  {
+   "width": 600,
+   "natural": 500,
+   "joins": 0,
+   "gaps": 4,
+   "spaces": 0,
+   "unit": 7,
+   "per": 0,
+   "rem": 0,
+   "spacing": 25.0
+  },
+  {
+   "width": 520,
+   "natural": 500,
+   "joins": 6,
+   "gaps": 4,
+   "spaces": 0,
+   "unit": 7,
+   "per": 0,
+   "rem": 1,
+   "spacing": 3.25
   }
  ],
  "properties": {

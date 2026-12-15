@@ -144,6 +144,30 @@ public class Run {
                 System.out.println("spacing " + c);
             }
         }
+        for (Object o : (List<Object>) cases.get("sinister")) {
+            Map<String, Object> c = (Map<String, Object>) o;
+            double[] got = psg1102r1_B_b__Sinister_End((Double) c.get("x0"), (Double) c.get("y0"), (Double) c.get("width"), (String) c.get("mode"), n(c.get("line")));
+            if (Math.abs(got[0] - (Double) c.get("x")) > 1e-9 || Math.abs(got[1] - (Double) c.get("y")) > 1e-9) {
+                bad++;
+                System.out.println("sinister " + c);
+            }
+        }
+        for (Object o : (List<Object>) cases.get("scaling")) {
+            Map<String, Object> c = (Map<String, Object>) o;
+            double[] got = psg1102r1_B_b__Proportional_Scaling((Double) c.get("width"), (Double) c.get("letters"), (Double) c.get("spaces"), n(c.get("gaps")));
+            if (Math.abs(got[0] - (Double) c.get("k")) > 1e-9 || Math.abs(got[1] - (Double) c.get("s")) > 1e-9) {
+                bad++;
+                System.out.println("scaling " + c);
+            }
+        }
+        for (Object o : (List<Object>) cases.get("cursive")) {
+            Map<String, Object> c = (Map<String, Object>) o;
+            double[] got = psg1102r1_B_b__Cursive_Justification((Double) c.get("width"), (Double) c.get("natural"), n(c.get("joins")), n(c.get("gaps")), n(c.get("spaces")), (Double) c.get("unit"));
+            if (got[0] != n(c.get("per")) || got[1] != n(c.get("rem")) || Math.abs(got[2] - (Double) c.get("spacing")) > 1e-9) {
+                bad++;
+                System.out.println("cursive " + c);
+            }
+        }
         for (Map.Entry<String, Object> e : ((Map<String, Object>) cases.get("properties")).entrySet()) {
             boolean ok = e.getKey().equals("count")
                 ? psg1102r1_Table_B_3__Properties.size() == n(e.getValue())

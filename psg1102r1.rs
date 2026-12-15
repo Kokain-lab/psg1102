@@ -242,14 +242,57 @@ pub fn psg1102r1_B_b__Setting_of_the_Line(text: &str) -> Vec<psg1102r1_B_b__Line
         start = j;
     }
     let rest = &text[start..];
-    lines.push(psg1102r1_B_b__Line { text: rest.to_string(), tabs: 0, justify: found && rest.is_empty() });
+    if !found || !rest.is_empty() {
+        lines.push(psg1102r1_B_b__Line { text: rest.to_string(), tabs: 0, justify: false });
+    }
     lines
 }
 
 pub fn psg1102r1_B_b__Width(available: f64, tabs: usize, tab_width: f64) -> f64 {
-    available - tabs as f64 * tab_width
+    (available - tabs as f64 * tab_width).max(0.0)
 }
 
 pub fn psg1102r1_B_b__Spacing(width: f64, natural: f64, gaps: usize) -> f64 {
     if gaps > 0 { (width - natural) / gaps as f64 } else { 0.0 }
+}
+
+pub fn psg1102r1_B_b__Sinister_End(x0: f64, y0: f64, width: f64, mode: &str, line: usize) -> Option<(f64, f64)> {
+    let (ux, uy) = match mode {
+        "LTR" => (1.0, 0.0),
+        "RTL" => (-1.0, 0.0),
+        "TTB" => (0.0, 1.0),
+        "BTT" => (0.0, -1.0),
+        "Boustrophedon" => (if line % 2 == 1 { -1.0 } else { 1.0 }, 0.0),
+        _ => return None,
+    };
+    Some((x0 + width * ux, y0 + width * uy))
+}
+
+pub fn psg1102r1_B_b__Proportional_Scaling(width: f64, letters: f64, spaces: f64, gaps: usize) -> (f64, f64) {
+    if gaps == 0 {
+        return (1.0, 0.0);
+    }
+    let natural = letters + spaces;
+    let k = if natural > 0.0 { width / natural } else { 1.0 };
+    (k, (width - letters - k * spaces) / gaps as f64)
+}
+
+pub fn psg1102r1_B_b__Cursive_Justification(width: f64, natural: f64, joins: usize, gaps: usize, spaces: usize, unit: f64) -> (usize, usize, f64) {
+    let extra = width - natural;
+    let mut total = 0usize;
+    if extra > 0.0 && unit > 0.0 && joins > 0 {
+        let budget = if gaps > 0 { extra / (joins + gaps) as f64 * joins as f64 } else { extra };
+        total = (budget / unit).floor() as usize;
+    }
+    let per = if joins > 0 { total / joins } else { 0 };
+    let rem = if joins > 0 { total % joins } else { 0 };
+    let rest = extra - total as f64 * unit;
+    let spacing = if gaps > 0 {
+        rest / gaps as f64
+    } else if spaces > 0 {
+        rest / spaces as f64
+    } else {
+        0.0
+    };
+    (per, rem, spacing)
 }

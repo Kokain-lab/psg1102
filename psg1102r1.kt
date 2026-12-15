@@ -236,10 +236,43 @@ fun psg1102r1_B_b__Setting_of_the_Line(text: String): List<psg1102r1_B_b__Line> 
         i = text.indexOf(psg1102r1_B_a__The_Character, start)
     }
     val rest = text.substring(start)
-    lines.add(psg1102r1_B_b__Line(rest, 0, found && rest.isEmpty()))
+    if (!found || rest.isNotEmpty()) lines.add(psg1102r1_B_b__Line(rest, 0, false))
     return lines
 }
 
-fun psg1102r1_B_b__Width(available: Double, tabs: Int, tabWidth: Double): Double = available - tabs * tabWidth
+fun psg1102r1_B_b__Width(available: Double, tabs: Int, tabWidth: Double): Double = maxOf(0.0, available - tabs * tabWidth)
 
 fun psg1102r1_B_b__Spacing(width: Double, natural: Double, gaps: Int): Double = if (gaps > 0) (width - natural) / gaps else 0.0
+
+fun psg1102r1_B_b__Sinister_End(x0: Double, y0: Double, width: Double, mode: String, line: Int): Pair<Double, Double> {
+    val (ux, uy) = when (mode) {
+        "LTR" -> 1.0 to 0.0
+        "RTL" -> -1.0 to 0.0
+        "TTB" -> 0.0 to 1.0
+        "BTT" -> 0.0 to -1.0
+        "Boustrophedon" -> (if (line % 2 == 1) -1.0 else 1.0) to 0.0
+        else -> throw IllegalArgumentException(mode)
+    }
+    return (x0 + width * ux) to (y0 + width * uy)
+}
+
+fun psg1102r1_B_b__Proportional_Scaling(width: Double, letters: Double, spaces: Double, gaps: Int): Pair<Double, Double> {
+    if (gaps <= 0) return 1.0 to 0.0
+    val natural = letters + spaces
+    val k = if (natural > 0) width / natural else 1.0
+    return k to (width - letters - k * spaces) / gaps
+}
+
+fun psg1102r1_B_b__Cursive_Justification(width: Double, natural: Double, joins: Int, gaps: Int, spaces: Int, unit: Double): Triple<Int, Int, Double> {
+    val extra = width - natural
+    var total = 0
+    if (extra > 0 && unit > 0 && joins > 0) {
+        val budget = if (gaps > 0) extra / (joins + gaps) * joins else extra
+        total = kotlin.math.floor(budget / unit).toInt()
+    }
+    val per = if (joins > 0) total / joins else 0
+    val rem = if (joins > 0) total % joins else 0
+    val rest = extra - total * unit
+    val spacing = if (gaps > 0) rest / gaps else if (spaces > 0) rest / spaces else 0.0
+    return Triple(per, rem, spacing)
+}

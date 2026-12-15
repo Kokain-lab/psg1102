@@ -10,7 +10,12 @@ our @EXPORT = qw(
     psg1102r1_B_b__Setting_of_the_Line
     psg1102r1_B_b__Width
     psg1102r1_B_b__Spacing
+    psg1102r1_B_b__Sinister_End
+    psg1102r1_B_b__Proportional_Scaling
+    psg1102r1_B_b__Cursive_Justification
 );
+
+use POSIX ();
 
 use constant psg1102r1_B_a__The_Character => "\x{2065}";
 
@@ -244,18 +249,49 @@ sub psg1102r1_B_b__Setting_of_the_Line {
         $start = $j;
     }
     my $rest = substr($text, $start);
-    push @lines, { text => $rest, tabs => 0, justify => ($found && $rest eq '') ? 1 : 0 };
+    push @lines, { text => $rest, tabs => 0, justify => 0 } unless $found && $rest eq '';
     return @lines;
 }
 
 sub psg1102r1_B_b__Width {
     my ($available, $tabs, $tabWidth) = @_;
-    return $available - $tabs * $tabWidth;
+    my $w = $available - $tabs * $tabWidth;
+    return $w > 0 ? $w : 0;
 }
 
 sub psg1102r1_B_b__Spacing {
     my ($width, $natural, $gaps) = @_;
     return $gaps > 0 ? ($width - $natural) / $gaps : 0;
+}
+
+sub psg1102r1_B_b__Sinister_End {
+    my ($x0, $y0, $width, $mode, $line) = @_;
+    my %u = (LTR => [1, 0], RTL => [-1, 0], TTB => [0, 1], BTT => [0, -1], Boustrophedon => [$line % 2 ? -1 : 1, 0]);
+    my $u = $u{$mode} or die "$mode\n";
+    return ($x0 + $width * $u->[0], $y0 + $width * $u->[1]);
+}
+
+sub psg1102r1_B_b__Proportional_Scaling {
+    my ($width, $letters, $spaces, $gaps) = @_;
+    return (1, 0) if $gaps <= 0;
+    my $natural = $letters + $spaces;
+    my $k = $natural > 0 ? $width / $natural : 1;
+    return ($k, ($width - $letters - $k * $spaces) / $gaps);
+}
+
+sub psg1102r1_B_b__Cursive_Justification {
+    my ($width, $natural, $joins, $gaps, $spaces, $unit) = @_;
+    my $extra = $width - $natural;
+    my $total = 0;
+    if ($extra > 0 && $unit > 0 && $joins > 0) {
+        my $budget = $gaps > 0 ? $extra / ($joins + $gaps) * $joins : $extra;
+        $total = POSIX::floor($budget / $unit);
+    }
+    my $per = $joins > 0 ? int($total / $joins) : 0;
+    my $rem = $joins > 0 ? $total % $joins : 0;
+    my $rest = $extra - $total * $unit;
+    my $spacing = $gaps > 0 ? $rest / $gaps : $spaces > 0 ? $rest / $spaces : 0;
+    return ($per, $rem, $spacing);
 }
 
 1;

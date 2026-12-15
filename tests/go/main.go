@@ -31,6 +31,34 @@ type cases struct {
 		Gaps    int     `json:"gaps"`
 		Out     float64 `json:"out"`
 	} `json:"spacing"`
+	Sinister []struct {
+		X0    float64 `json:"x0"`
+		Y0    float64 `json:"y0"`
+		Width float64 `json:"width"`
+		Mode  string  `json:"mode"`
+		Line  int     `json:"line"`
+		X     float64 `json:"x"`
+		Y     float64 `json:"y"`
+	} `json:"sinister"`
+	Scaling []struct {
+		Width   float64 `json:"width"`
+		Letters float64 `json:"letters"`
+		Spaces  float64 `json:"spaces"`
+		Gaps    int     `json:"gaps"`
+		K       float64 `json:"k"`
+		S       float64 `json:"s"`
+	} `json:"scaling"`
+	Cursive []struct {
+		Width   float64 `json:"width"`
+		Natural float64 `json:"natural"`
+		Joins   int     `json:"joins"`
+		Gaps    int     `json:"gaps"`
+		Spaces  int     `json:"spaces"`
+		Unit    float64 `json:"unit"`
+		Per     int     `json:"per"`
+		Rem     int     `json:"rem"`
+		Spacing float64 `json:"spacing"`
+	} `json:"cursive"`
 	Properties map[string]interface{} `json:"properties"`
 }
 
@@ -67,6 +95,27 @@ func main() {
 		if math.Abs(psg1102r1.Psg1102r1_B_b__Spacing(s.Width, s.Natural, s.Gaps)-s.Out) > 1e-9 {
 			bad++
 			fmt.Println("spacing", s)
+		}
+	}
+	for _, s := range c.Sinister {
+		x, y, ok := psg1102r1.Psg1102r1_B_b__Sinister_End(s.X0, s.Y0, s.Width, s.Mode, s.Line)
+		if !ok || math.Abs(x-s.X) > 1e-9 || math.Abs(y-s.Y) > 1e-9 {
+			bad++
+			fmt.Println("sinister", s)
+		}
+	}
+	for _, s := range c.Scaling {
+		k, x := psg1102r1.Psg1102r1_B_b__Proportional_Scaling(s.Width, s.Letters, s.Spaces, s.Gaps)
+		if math.Abs(k-s.K) > 1e-9 || math.Abs(x-s.S) > 1e-9 {
+			bad++
+			fmt.Println("scaling", s)
+		}
+	}
+	for _, s := range c.Cursive {
+		per, rem, spacing := psg1102r1.Psg1102r1_B_b__Cursive_Justification(s.Width, s.Natural, s.Joins, s.Gaps, s.Spaces, s.Unit)
+		if per != s.Per || rem != s.Rem || math.Abs(spacing-s.Spacing) > 1e-9 {
+			bad++
+			fmt.Println("cursive", s)
 		}
 	}
 	for k, v := range c.Properties {

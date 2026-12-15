@@ -54,6 +54,40 @@ int main(int argc, char **argv) {
             printf("spacing %u\n", (unsigned)i);
         }
     }
+    set = json_get(cases, "sinister");
+    for (i = 0; i < set->count; i++) {
+        json *c = set->items[i];
+        double x;
+        double y;
+        int ok = psg1102r1_B_b__Sinister_End(json_get(c, "x0")->number, json_get(c, "y0")->number, json_get(c, "width")->number, json_get(c, "mode")->string, (size_t)json_get(c, "line")->number, &x, &y);
+        if (!ok || fabs(x - json_get(c, "x")->number) > 1e-9 || fabs(y - json_get(c, "y")->number) > 1e-9) {
+            bad++;
+            printf("sinister %u\n", (unsigned)i);
+        }
+    }
+    set = json_get(cases, "scaling");
+    for (i = 0; i < set->count; i++) {
+        json *c = set->items[i];
+        double kk;
+        double s;
+        psg1102r1_B_b__Proportional_Scaling(json_get(c, "width")->number, json_get(c, "letters")->number, json_get(c, "spaces")->number, (size_t)json_get(c, "gaps")->number, &kk, &s);
+        if (fabs(kk - json_get(c, "k")->number) > 1e-9 || fabs(s - json_get(c, "s")->number) > 1e-9) {
+            bad++;
+            printf("scaling %u\n", (unsigned)i);
+        }
+    }
+    set = json_get(cases, "cursive");
+    for (i = 0; i < set->count; i++) {
+        json *c = set->items[i];
+        size_t per;
+        size_t rem;
+        double spacing;
+        psg1102r1_B_b__Cursive_Justification(json_get(c, "width")->number, json_get(c, "natural")->number, (size_t)json_get(c, "joins")->number, (size_t)json_get(c, "gaps")->number, (size_t)json_get(c, "spaces")->number, json_get(c, "unit")->number, &per, &rem, &spacing);
+        if (per != (size_t)json_get(c, "per")->number || rem != (size_t)json_get(c, "rem")->number || fabs(spacing - json_get(c, "spacing")->number) > 1e-9) {
+            bad++;
+            printf("cursive %u\n", (unsigned)i);
+        }
+    }
     set = json_get(cases, "properties");
     for (i = 0; i < set->count; i++) {
         const char *key = set->keys[i];

@@ -2,9 +2,12 @@
 #define PSG1102R1_HPP
 
 #include <array>
+#include <cmath>
 #include <cstddef>
+#include <stdexcept>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -253,16 +256,50 @@ inline std::vector<psg1102r1_B_b__Line> psg1102r1_B_b__Setting_of_the_Line(std::
         start = j;
     }
     std::string_view rest = text.substr(start);
-    lines.push_back({std::string(rest), 0, found && rest.empty()});
+    if (!found || !rest.empty()) lines.push_back({std::string(rest), 0, false});
     return lines;
 }
 
 inline double psg1102r1_B_b__Width(double available, std::size_t tabs, double tabWidth) {
-    return available - static_cast<double>(tabs) * tabWidth;
+    double w = available - static_cast<double>(tabs) * tabWidth;
+    return w > 0.0 ? w : 0.0;
 }
 
 inline double psg1102r1_B_b__Spacing(double width, double natural, std::size_t gaps) {
     return gaps > 0 ? (width - natural) / static_cast<double>(gaps) : 0.0;
+}
+
+inline std::pair<double, double> psg1102r1_B_b__Sinister_End(double x0, double y0, double width, std::string_view mode, std::size_t line) {
+    double ux = 0.0;
+    double uy = 0.0;
+    if (mode == "LTR") ux = 1.0;
+    else if (mode == "RTL") ux = -1.0;
+    else if (mode == "TTB") uy = 1.0;
+    else if (mode == "BTT") uy = -1.0;
+    else if (mode == "Boustrophedon") ux = line % 2 ? -1.0 : 1.0;
+    else throw std::invalid_argument(std::string(mode));
+    return {x0 + width * ux, y0 + width * uy};
+}
+
+inline std::pair<double, double> psg1102r1_B_b__Proportional_Scaling(double width, double letters, double spaces, std::size_t gaps) {
+    if (gaps == 0) return {1.0, 0.0};
+    double natural = letters + spaces;
+    double k = natural > 0.0 ? width / natural : 1.0;
+    return {k, (width - letters - k * spaces) / static_cast<double>(gaps)};
+}
+
+inline std::tuple<std::size_t, std::size_t, double> psg1102r1_B_b__Cursive_Justification(double width, double natural, std::size_t joins, std::size_t gaps, std::size_t spaces, double unit) {
+    double extra = width - natural;
+    std::size_t total = 0;
+    if (extra > 0.0 && unit > 0.0 && joins > 0) {
+        double budget = gaps > 0 ? extra / static_cast<double>(joins + gaps) * static_cast<double>(joins) : extra;
+        total = static_cast<std::size_t>(std::floor(budget / unit));
+    }
+    std::size_t per = joins > 0 ? total / joins : 0;
+    std::size_t rem = joins > 0 ? total % joins : 0;
+    double rest = extra - static_cast<double>(total) * unit;
+    double spacing = gaps > 0 ? rest / static_cast<double>(gaps) : spaces > 0 ? rest / static_cast<double>(spaces) : 0.0;
+    return {per, rem, spacing};
 }
 
 }
